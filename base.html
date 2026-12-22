@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Emotion AI | {% block title %}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar" id="primary-sidebar" role="dialog" aria-modal="true"
+               aria-labelledby="navigation-title" aria-hidden="true" inert>
+            <div class="logo" id="navigation-title">🧠 EmotionAI</div>
+            <button class="nav-close" type="button">Close navigation</button>
+            <nav class="nav-menu" id="primary-navigation" aria-label="Primary navigation">
+                <a href="{{ url_for('index') }}" class="nav-item {% if request.path == '/' %}active{% endif %}" {% if request.path == '/' %}aria-current="page"{% endif %}>⌂ Home</a>
+                {% if session.get('username') %}
+                <a href="{{ url_for('live') }}" class="nav-item {% if request.path == '/live' %}active{% endif %}" {% if request.path == '/live' %}aria-current="page"{% endif %}>📹 Live Camera</a>
+                <a href="{{ url_for('upload') }}" class="nav-item {% if request.path == '/upload' %}active{% endif %}" {% if request.path == '/upload' %}aria-current="page"{% endif %}>📸 Upload Image</a>
+                <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.path == '/dashboard' %}active{% endif %}" {% if request.path == '/dashboard' %}aria-current="page"{% endif %}>📊 Dashboard</a>
+                <a href="{{ url_for('about') }}" class="nav-item {% if request.path == '/about' %}active{% endif %}" {% if request.path == '/about' %}aria-current="page"{% endif %}>ℹ️ About Project</a>
+                <form action="{{ url_for('logout') }}" method="post" class="nav-logout-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="nav-item nav-logout" type="submit">↪ Log out</button>
+                </form>
+                {% else %}
+                <a href="{{ url_for('login', next=request.args.get('next', '')) }}" class="nav-item {% if request.path == '/login' %}active{% endif %}" {% if request.path == '/login' %}aria-current="page"{% endif %}>Sign in</a>
+                <a href="{{ url_for('signup', next=request.args.get('next', '')) }}" class="nav-item {% if request.path == '/signup' %}active{% endif %}" {% if request.path == '/signup' %}aria-current="page"{% endif %}>Sign up</a>
+                {% endif %}
+            </nav>
+        </aside>
+        <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+        <main class="main-content">
+            <header class="top-bar">
+                <button class="nav-toggle" type="button" aria-controls="primary-sidebar" aria-haspopup="dialog"
+                        aria-expanded="false" aria-label="Open navigation">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <h2>{% block page_title %}{% endblock %}</h2>
+                <div class="user-profile" aria-label="{% if session.get('username') %}Signed in as {{ session.get('username') }}{% else %}Not signed in{% endif %}">
+                    👤 {{ session.get('username', 'Guest') }}
+                </div>
+            </header>
+            <div class="content-wrapper">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+    <script src="{{ url_for('static', filename='js/navigation.js') }}" defer></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

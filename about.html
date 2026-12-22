@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}About Project{% endblock %}
+{% block page_title %}About the Project{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h3>EmotionAI: facial emotion analysis</h3>
+    <p>
+        This project demonstrates facial emotion classification from a live
+        camera feed or an uploaded image. It detects faces in each image and
+        estimates the most likely emotion.
+    </p>
+</section>
+
+<div class="grid-2-col" style="margin-top: 2rem;">
+    <section class="card">
+        <h3>How it works</h3>
+        <ul class="stats-list">
+            <li><span>Face detection</span><strong>OpenCV</strong></li>
+            <li><span>Emotion prediction</span><strong>ViT / ONNX</strong></li>
+            <li><span>Recognized labels</span><strong>7 emotions</strong></li>
+        </ul>
+        <p style="margin-top: 1rem; color: var(--text-muted);">
+            Pretrained model:
+            <a href="https://huggingface.co/trpakov/vit-face-expression">
+                trpakov/vit-face-expression (Apache-2.0)
+            </a>
+        </p>
+        <p style="margin-top: 1rem; color: var(--text-muted);">
+            Predictions are estimates from the model and may not reflect how a
+            person actually feels.
+        </p>
+    </section>
+
+    <section class="card">
+        <h3>Project features</h3>
+        <ul class="stats-list">
+            <li><span>Live camera analysis</span><strong>Available</strong></li>
+            <li><span>Image upload and analysis</span><strong>Available</strong></li>
+            <li><span>Prediction history</span><strong>Dashboard</strong></li>
+            <li><span>Optional image explanation</span><strong>Grad-CAM</strong></li>
+        </ul>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Emotion Analytics Dashboard{% endblock %}
+
+{% block content %}
+<div class="grid-2-col">
+    <!-- Doughnut Chart Card -->
+    <div class="card">
+        <h3>Total Emotion Distribution</h3>
+        <div style="position: relative; height: 320px;">
+            <canvas id="emotionChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Summary Statistics Card -->
+    <div class="card">
+        <h3>Summary Statistics</h3>
+        <ul class="stats-list">
+            {% for emotion, count in stats.items() %}
+            <li>
+                <span>{{ emotion }}</span>
+                <strong>{{ count }} times</strong>
+            </li>
+            {% endfor %}
+        </ul>
+        <p style="margin-top: 20px; font-size: 0.9rem; color: var(--text-muted);">
+            * This data is generated from your live webcam sessions and uploaded images.
+        </p>
+    </div>
+</div>
+
+<!-- Pass Python stats to JavaScript -->
+<script>
+    const chartLabels = {{ stats.keys() | list | tojson }};
+    const chartData = {{ stats.values() | list | tojson }};
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

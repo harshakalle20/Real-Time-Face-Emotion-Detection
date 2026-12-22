@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Upload{% endblock %}
+{% block page_title %}Image Upload & Emotion Analysis{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <form action="/upload" method="POST" enctype="multipart/form-data" class="upload-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="file-drop-area">
+            <span class="file-msg">Choose an image file or drag it here</span>
+            <input type="file" name="image" accept="image/*" required>
+        </div>
+
+        <!-- live preview before upload -->
+        <img id="upload-preview" class="preview" style="display:none; max-width:100%;
+             border-radius:8px; margin-top:1rem;" alt="preview">
+
+        <button type="submit" id="upload-submit-btn" class="btn start"
+                style="width: 100%; margin-top: 15px;" disabled>
+            Analyze Image
+        </button>
+    </form>
+
+    {% if error %}
+        <div class="alert error">{{ error }}</div>
+    {% endif %}
+
+    {% if image_url %}
+    <div class="upload-result grid-2-col" style="margin-top: 2rem;">
+        <div style="text-align:center;">
+            <h4>Original Image</h4>
+            <img src="{{ image_url }}" style="max-width:100%; border-radius:8px;">
+        </div>
+        {% if heatmap_url %}
+        <div style="text-align:center;">
+            <h4>Grad-CAM Heatmap</h4>
+            <img src="{{ heatmap_url }}" style="max-width:100%; border-radius:8px;">
+        </div>
+        {% endif %}
+    </div>
+    <h3 class="upload-result-summary">
+        <span>Result:</span>
+        <span class="emotion-chip">
+            <span class="emotion-chip__emoji" aria-hidden="true">{{ emotion_emoji }}</span>
+            <span>{{ emotion }}</span>
+        </span>
+        <span class="emotion-confidence">({{ confidence }}%)</span>
+    </h3>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

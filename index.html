@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Live Camera{% endblock %}
+{% block page_title %}Real-Time Detection{% endblock %}
+
+{% block content %}
+<div class="grid-2-col">
+    <div class="card video-card">
+        <div style="display:flex; justify-content:space-between; margin-bottom: 10px;">
+            <div id="live-status" class="status waiting">Camera Offline</div>
+            <div id="fps-display" style="color: var(--accent); font-weight: bold;" aria-live="polite">Analysis: waiting</div>
+        </div>
+        <video id="webcam" autoplay playsinline></video>
+        <canvas id="canvas" style="display:none;"></canvas>
+        <div class="controls">
+            <button id="start-btn" class="btn start"
+                    {% if inference_error %}disabled{% endif %}>Start Feed</button>
+            <button id="stop-btn" class="btn stop" disabled>Stop Feed</button>
+        </div>
+    </div>
+    
+    <div class="card results-card">
+        <h3>Live Analysis</h3>
+        {% if inference_error %}
+        <div class="alert error" role="alert">{{ inference_error }}</div>
+        {% endif %}
+        <div class="emotion-display">
+            <span id="emotion-label">{% if inference_error %}Model required{% else %}Waiting...{% endif %}</span>
+        </div>
+        <div id="low-conf-warning" style="display:none; color: #f59e0b; text-align: center; margin-bottom: 1rem; font-weight: bold;">
+            ⚠️ Low confidence. The highest emotion is only an estimate.
+        </div>
+        <div class="bars-container" id="prob-bars"></div>
+        
+        <div class="feedback-section" style="margin-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 10px;">Wrong prediction? Correct it:</p>
+            <div class="feedback-buttons" style="display:flex; flex-wrap: wrap; gap: 5px;">
+                <button class="btn-feedback" onclick="sendFeedback('Happy')">Happy</button>
+                <button class="btn-feedback" onclick="sendFeedback('Sad')">Sad</button>
+                <button class="btn-feedback" onclick="sendFeedback('Angry')">Angry</button>
+                <button class="btn-feedback" onclick="sendFeedback('Neutral')">Neutral</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/webcam.js') }}"></script>{% endblock %}

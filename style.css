@@ -1,0 +1,933 @@
+/* =========================================================
+   1. GLOBAL RESET & VARIABLES
+   ========================================================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+:root {
+    --bg-dark: #0f172a;
+    --bg-sidebar: #1e293b;
+    --card-bg: #1e293b;
+    --accent: #38bdf8;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --success: #10b981;
+    --danger: #ef4444;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    min-height: 100vh;
+}
+
+/* =========================================================
+   2. APP LAYOUT (SIDEBAR + MAIN CONTENT)
+   ========================================================= */
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(280px, calc(100vw - 2rem));
+    height: 100vh;
+    height: 100dvh;
+    background: var(--bg-sidebar);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 1.75rem 1rem;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.24s ease, visibility 0s linear 0.24s;
+    z-index: 102;
+}
+
+.app-container.nav-open .sidebar {
+    transform: translateX(0);
+    visibility: visible;
+    transition-delay: 0s;
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--accent);
+    margin: 0.25rem 0 2rem;
+    text-align: center;
+}
+
+.nav-close {
+    display: block;
+    width: 100%;
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.1);
+    color: var(--accent);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.nav-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.nav-item {
+    display: block;
+    position: relative;
+    padding: 1rem;
+    border-radius: 8px;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: 0.3s;
+    font-weight: 500;
+}
+
+.nav-item.active::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -0.75rem;
+    width: 3px;
+    height: 1.75rem;
+    border-radius: 0 3px 3px 0;
+    background: var(--accent);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+    transform: translateY(-50%);
+}
+
+.nav-item:hover {
+    background: rgba(56, 189, 248, 0.1);
+    color: var(--accent);
+}
+
+.nav-logout-form {
+    margin: 0;
+}
+
+.nav-logout {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+}
+
+.nav-item:focus-visible,
+.nav-close:focus-visible,
+.nav-toggle:focus-visible,
+.welcome-start:focus-visible,
+.auth-form input:focus-visible,
+.auth-submit:focus-visible,
+.nav-logout:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.nav-item.active {
+    background: var(--accent);
+    color: #000;
+}
+
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem 3rem;
+    background: rgba(15, 23, 42, 0.9);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.nav-toggle {
+    display: inline-flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: 0 0 auto;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    background: var(--bg-sidebar);
+    color: var(--text-main);
+    cursor: pointer;
+}
+
+.nav-toggle:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.nav-toggle span {
+    width: 1.15rem;
+    height: 2px;
+    background: currentColor;
+}
+
+.nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(2, 6, 23, 0.72);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.24s ease, visibility 0s linear 0.24s;
+    z-index: 101;
+}
+
+.app-container.nav-open .nav-backdrop {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+}
+
+body.navigation-open {
+    overflow: hidden;
+}
+
+.content-wrapper {
+    padding: 3rem;
+}
+
+.welcome-screen {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
+    align-items: center;
+    gap: clamp(2rem, 7vw, 7rem);
+    min-height: calc(100vh - 12rem);
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.welcome-screen::before {
+    position: absolute;
+    top: 50%;
+    right: 4%;
+    width: min(40vw, 30rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.1), transparent 68%);
+    content: "";
+    transform: translateY(-50%);
+    z-index: -1;
+}
+
+.welcome-copy {
+    max-width: 42rem;
+    padding: 1.5rem 0 1.5rem clamp(0rem, 2vw, 2rem);
+    border-left: 2px solid rgba(56, 189, 248, 0.55);
+}
+
+.welcome-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 1.4rem;
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.welcome-eyebrow span {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.75);
+}
+
+.welcome-copy h1 {
+    margin: 0;
+}
+
+.user-profile {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: min(40%, 18rem);
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.welcome-copy h1 span {
+    color: var(--accent);
+}
+
+.welcome-intro {
+    max-width: 31rem;
+    margin: 1.5rem 0 2rem;
+    color: var(--text-muted);
+    font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+    line-height: 1.7;
+}
+
+.welcome-start {
+    display: inline-flex;
+    min-width: 10.5rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 0.85rem 1rem 0.85rem 1.35rem;
+    border: 1px solid rgba(56, 189, 248, 0.75);
+    border-radius: 9px;
+    background: var(--accent);
+    box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.1), 0 12px 30px rgba(2, 132, 199, 0.18);
+    color: #06121e;
+    font-size: 1.05rem;
+    font-weight: 750;
+    text-decoration: none;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.welcome-start:hover {
+    background: #7dd3fc;
+    box-shadow: 0 0 0 7px rgba(56, 189, 248, 0.14), 0 16px 34px rgba(2, 132, 199, 0.25);
+    transform: translateY(-2px);
+}
+
+.welcome-start-icon {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.12);
+    font-size: 1.3rem;
+    line-height: 1;
+}
+
+.welcome-visual {
+    position: relative;
+    display: grid;
+    width: min(100%, 22rem);
+    aspect-ratio: 1;
+    place-items: center;
+    justify-self: center;
+    color: var(--accent);
+}
+
+.focus-ring {
+    position: absolute;
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: 50%;
+}
+
+.focus-ring--outer {
+    inset: 2%;
+    border-style: dashed;
+    animation: focus-rotate 40s linear infinite;
+}
+
+.focus-ring--inner {
+    inset: 15%;
+    border-color: rgba(56, 189, 248, 0.48);
+    box-shadow: 0 0 50px rgba(56, 189, 248, 0.09), inset 0 0 45px rgba(56, 189, 248, 0.06);
+}
+
+.focus-core {
+    position: relative;
+    display: flex;
+    width: 38%;
+    height: 25%;
+    align-items: center;
+    justify-content: center;
+    gap: 1.2rem;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 50%;
+    background: rgba(56, 189, 248, 0.06);
+}
+
+.focus-core::before,
+.focus-core::after {
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.8);
+    content: "";
+}
+
+.focus-core::before,
+.focus-core::after {
+    position: absolute;
+    top: 38%;
+}
+
+.focus-core::before {
+    left: 30%;
+}
+
+.focus-core::after {
+    right: 30%;
+}
+
+.focus-core span {
+    position: absolute;
+    bottom: 23%;
+    width: 3.2rem;
+    height: 0.5rem;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.65);
+    border-radius: 0 0 50% 50%;
+}
+
+.focus-point {
+    position: absolute;
+    width: 0.35rem;
+    height: 0.35rem;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 13px rgba(56, 189, 248, 0.8);
+}
+
+.focus-point--one {
+    top: 15%;
+    left: 50%;
+}
+
+.focus-point--two {
+    right: 12%;
+    bottom: 32%;
+}
+
+.focus-point--three {
+    bottom: 17%;
+    left: 31%;
+}
+
+.focus-caption {
+    position: absolute;
+    bottom: 4%;
+    color: var(--text-muted);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+}
+
+@keyframes focus-rotate {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =========================================================
+   3. GRID & CARDS
+   ========================================================= */
+.grid-2-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+}
+
+.card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.card h3 {
+    margin-bottom: 1.5rem;
+}
+
+.auth-panel {
+    width: min(100%, 34rem);
+    margin: clamp(1rem, 8vh, 4rem) auto;
+    padding: clamp(1.5rem, 5vw, 2.75rem);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: 16px;
+    background:
+        radial-gradient(ellipse at 100% 0, rgba(56, 189, 248, 0.08), transparent 42%),
+        var(--card-bg);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+}
+
+.auth-heading h1 {
+    margin: 0.35rem 0 0.65rem;
+    font-size: clamp(2rem, 6vw, 2.75rem);
+    letter-spacing: -0.045em;
+}
+
+.auth-heading > p:last-child {
+    color: var(--text-muted);
+    line-height: 1.6;
+}
+
+.auth-eyebrow {
+    color: var(--accent);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+}
+
+.auth-alert {
+    text-align: left;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    margin-top: 1.75rem;
+}
+
+.auth-form label {
+    margin: 0 0 0.5rem;
+    color: var(--text-main);
+    font-size: 0.92rem;
+    font-weight: 650;
+}
+
+.auth-form input {
+    width: 100%;
+    min-height: 3rem;
+    margin-bottom: 1.1rem;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid rgba(148, 163, 184, 0.42);
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.72);
+    color: var(--text-main);
+    font-size: 1rem;
+}
+
+.auth-form input:focus-visible {
+    border-color: var(--accent);
+}
+
+.auth-hint {
+    margin: -0.75rem 0 1.1rem;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    line-height: 1.4;
+}
+
+.auth-submit {
+    min-height: 3rem;
+    margin-top: 0.5rem;
+}
+
+.auth-switch {
+    margin-top: 1.5rem;
+    color: var(--text-muted);
+    font-size: 0.93rem;
+    text-align: center;
+}
+
+.auth-switch a,
+.auth-panel a {
+    color: var(--accent);
+    font-weight: 650;
+}
+
+.auth-switch a:focus-visible,
+.auth-panel a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* =========================================================
+   4. LIVE WEBCAM & VIDEO
+   ========================================================= */
+.video-card {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+video {
+    width: 100%;
+    border-radius: 12px;
+    background: #000;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+}
+
+.status {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    display: inline-block;
+    font-weight: bold;
+}
+
+.status.waiting {
+    background: rgba(239, 68, 68, 0.2);
+    color: var(--danger);
+}
+
+.status.active {
+    background: rgba(16, 185, 129, 0.2);
+    color: var(--success);
+}
+
+.status.complete {
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+}
+
+.emotion-display {
+    text-align: center;
+    font-size: 3rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 2rem;
+}
+
+/* =========================================================
+   5. EMOTION PROBABILITY BARS
+   ========================================================= */
+.bars-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.bar-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.bar-label {
+    width: 80px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.bar-track {
+    flex: 1;
+    height: 10px;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.3s;
+}
+
+/* =========================================================
+   6. BUTTONS & CONTROLS
+   ========================================================= */
+.btn {
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn.start {
+    background: var(--accent);
+    color: #000;
+}
+
+.btn.stop {
+    background: var(--danger);
+    color: #fff;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.controls {
+    display: flex;
+    gap: 1rem;
+}
+
+/* =========================================================
+   7. FEEDBACK LOOP BUTTONS
+   ========================================================= */
+.btn-feedback {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+.btn-feedback:hover {
+    background: var(--accent);
+    color: black;
+}
+
+/* =========================================================
+   8. UPLOAD FILE DRAG & DROP
+   ========================================================= */
+.file-drop-area {
+    border: 2px dashed rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    padding: 3rem;
+    text-align: center;
+    position: relative;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.file-drop-area:hover {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.05);
+}
+
+.file-drop-area.dragover {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.12);
+}
+
+.file-drop-area input[type="file"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.file-msg {
+    color: var(--text-muted);
+}
+
+/* =========================================================
+   9. UTILITIES & ALERTS
+   ========================================================= */
+.highlight {
+    color: var(--accent);
+}
+
+.upload-result-summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 1.5rem;
+}
+
+.emotion-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.25rem 0.85rem 0.25rem 0.3rem;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 9999px;
+    background: rgba(56, 189, 248, 0.1);
+    color: var(--text-main);
+    font-size: 1rem;
+}
+
+.emotion-chip__emoji {
+    display: grid;
+    width: 2.15rem;
+    height: 2.15rem;
+    place-items: center;
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 50%;
+    background: rgba(56, 189, 248, 0.2);
+    font-size: 1.2rem;
+    line-height: 1;
+}
+
+.emotion-confidence {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.alert.error {
+    background: rgba(239, 68, 68, 0.2);
+    color: var(--danger);
+    padding: 1rem;
+    border-radius: 8px;
+    margin-top: 1rem;
+    text-align: center;
+}
+
+/* =========================================================
+   10. DASHBOARD STATS LIST
+   ========================================================= */
+.stats-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.stats-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 1.05rem;
+    color: var(--text-main);
+}
+
+.stats-list li:last-child {
+    border-bottom: none;
+}
+
+.stats-list li strong {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+/* =========================================================
+   11. RESPONSIVE DESIGN
+   ========================================================= */
+@media (max-width: 900px) {
+    .app-container {
+        flex-direction: column;
+    }
+
+    .grid-2-col {
+        grid-template-columns: 1fr;
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .top-bar {
+        padding: 1rem 1.5rem;
+    }
+
+    .top-bar h2 {
+        flex: 1;
+        min-width: 0;
+        font-size: 1.15rem;
+    }
+
+    .content-wrapper {
+        padding: 1.5rem;
+    }
+
+    .welcome-screen {
+        min-height: calc(100vh - 9rem);
+        grid-template-columns: minmax(0, 1fr) minmax(200px, 0.7fr);
+        gap: 1.5rem;
+    }
+
+    .welcome-copy {
+        padding-left: 1.25rem;
+    }
+
+    .welcome-visual {
+        width: min(100%, 17rem);
+    }
+
+    .results-card {
+        min-width: 0;
+    }
+
+    .emotion-display {
+        max-width: 100%;
+        font-size: clamp(1.5rem, 4vw, 2rem);
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+    }
+}
+
+@media (max-width: 560px) {
+    .top-bar {
+        padding: 0.9rem 1rem;
+    }
+
+    .content-wrapper {
+        padding: 1rem;
+    }
+
+    .top-bar .user-profile {
+        max-width: min(45%, 18rem);
+        font-size: 0.85rem;
+        white-space: nowrap;
+    }
+
+    .card {
+        padding: 1.25rem;
+    }
+
+    .welcome-screen {
+        min-height: calc(100vh - 7rem);
+        min-height: calc(100dvh - 7rem);
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+        align-content: center;
+        padding: 1rem 0;
+    }
+
+    .welcome-copy {
+        padding: 1rem 0 1rem 1rem;
+    }
+
+    .welcome-eyebrow {
+        font-size: 0.65rem;
+        letter-spacing: 0.08em;
+    }
+
+    .welcome-copy h1 {
+        font-size: clamp(3.25rem, 17vw, 5rem);
+    }
+
+    .welcome-intro {
+        margin: 1rem 0 1.5rem;
+        font-size: 1rem;
+    }
+
+    .welcome-visual {
+        width: min(52vw, 13rem);
+        justify-self: end;
+        margin: -1rem 1rem 0 0;
+        opacity: 0.75;
+    }
+
+    .emotion-display {
+        font-size: clamp(1.15rem, 5.2vw, 1.5rem);
+        margin-bottom: 1.25rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
